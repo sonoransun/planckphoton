@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "planckphoton"
+version = "0.1.0"
+description = "Engine for characterizing a single photon at extreme — up to Planck-scale — energies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Planck Photon authors" }]
+keywords = ["physics", "photon", "planck", "cosmic-ray", "quantum-gravity"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+dev = [
+    "pytest>=8",
+    "pytest-cov",
+    "matplotlib>=3.7",
+]
+
+[project.scripts]
+planckphoton = "planckphoton.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/planckphoton"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

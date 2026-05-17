@@ -1,0 +1,107 @@
+"""Energy/length unit conversions and a forgiving string parser.
+
+All conversion helpers operate on plain floats. The parser is the single entry
+point for human-written energy strings (used by the CLI and `Photon.from_string`).
+"""
+
+from __future__ import annotations
+
+import re
+
+from planckphoton.constants import C, E_CHARGE, H, PLANCK_ENERGY_J
+
+_EV_PREFIXES: dict[str, float] = {
+    "": 1.0,
+    "m": 1e-3,
+    "k": 1e3,
+    "M": 1e6,
+    "G": 1e9,
+    "T": 1e12,
+    "P": 1e15,
+    "E": 1e18,
+    "Z": 1e21,
+}
+
+_LENGTH_UNITS: dict[str, float] = {
+    "m": 1.0,
+    "cm": 1e-2,
+    "mm": 1e-3,
+    "um": 1e-6,
+    "µm": 1e-6,
+    "nm": 1e-9,
+    "pm": 1e-12,
+    "fm": 1e-15,
+    "am": 1e-18,
+}
+
+
+def ev_to_joule(x: float) -> float:
+    return x * E_CHARGE
+
+
+def joule_to_ev(x: float) -> float:
+    return x / E_CHARGE
+
+
+def gev_to_joule(x: float) -> float:
+    return x * 1e9 * E_CHARGE
+
+
+def joule_to_gev(x: float) -> float:
+    return x / (1e9 * E_CHARGE)
+
+
+def to_planck_energy(joules: float) -> float:
+    """Return energy as a dimensionless multiple of the Planck energy."""
+    return joules / PLANCK_ENERGY_J
+
+
+def from_planck_energy(ratio: float) -> float:
+    """Inverse of :func:`to_planck_energy` — return energy in Joules."""
+    return ratio * PLANCK_ENERGY_J
+
+
+_NUM_RE = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?"
+_TOKEN_RE = re.compile(rf"^\s*(?P<value>{_NUM_RE})\s*(?P<unit>.*?)\s*$")
+
+
+def parse_energy(s: str) -> float:
+    """Parse a human-written energy or wavelength string and return Joules.
+
+    Accepted forms (case-sensitive on the prefix):
+        "3.14 J"                       — Joules
+        "1 eV", "500 keV", "1e20 eV"   — electron-volts with SI prefix
+        "1.22e19 GeV"                  — giga-electron-volts (etc.)
+        "1 E_P", "0.01 Ep"             — multiples of the Planck energy
+        "500 nm", "1.616e-35 m"        — wavelengths (converted via E = hc/λ)
+        "1.5 THz"                      — frequencies (converted via E = hν)
+    """
+    if not isinstance(s, str):
+        raise TypeError(f"parse_energy expected a str, got {type(s).__name__}")
+    match = _TOKEN_RE.match(s)
+    if not match:
+        raise ValueError(f"could not parse energy string: {s!r}")
+    value = float(match.group("value"))
+    unit = match.group("unit")
+
+    if unit in ("J", "joule", "joules"):
+        return value
+    if unit in ("E_P", "Ep", "EP", "E_planck"):
+        return from_planck_energy(value)
+    if unit.endswith("eV"):
+        prefix = unit[:-2]
+        if prefix not in _EV_PREFIXES:
+            raise ValueError(f"unknown eV prefix in {s!r}")
+        return ev_to_joule(value * _EV_PREFIXES[prefix])
+    if unit in _LENGTH_UNITS:
+        wavelength_m = value * _LENGTH_UNITS[unit]
+        if wavelength_m <= 0:
+            raise ValueError(f"wavelength must be positive, got {wavelength_m}")
+        return H * C / wavelength_m
+    if unit.endswith("Hz"):
+        prefix = unit[:-2]
+        if prefix not in _EV_PREFIXES:
+            raise ValueError(f"unknown Hz prefix in {s!r}")
+        return H * value * _EV_PREFIXES[prefix]
+
+    raise ValueError(f"unknown unit {unit!r} in {s!r}")
