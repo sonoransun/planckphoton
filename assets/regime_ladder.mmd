@@ -1,0 +1,22 @@
+flowchart TB
+    start([photon energy])
+    r0[radio<br/>0 – 1e-03 eV]
+    start --> r0
+    r1[microwave<br/>1e-03 eV – 1e+00 eV]
+    r0 --> r1
+    r2[optical<br/>1e+00 eV – 1e+02 eV]
+    r1 --> r2
+    r3[xray<br/>1e+02 eV – 1e+05 eV]
+    r2 --> r3
+    r4[gamma<br/>1e+05 eV – 1e+08 eV]
+    r3 --> r4
+    r5[vhe<br/>1e+08 eV – 1e+11 eV]
+    r4 --> r5
+    r6[uhe<br/>1e+11 eV – 1e+19 eV]
+    r5 --> r6
+    r7[trans-gzk<br/>1e+19 eV – 1e+26 eV]
+    r6 --> r7
+    r8[planck-scale<br/>1e+26 eV – 1e+28 eV]
+    r7 --> r8
+    r9[trans-planckian<br/>1e+28 eV – ∞]
+    r8 --> r9
