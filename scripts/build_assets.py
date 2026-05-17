@@ -9,6 +9,8 @@ Produces:
     assets/sweep_standard.png     — three-panel sweep figure
     assets/compare_liv_linear.png — standard vs liv-linear overlay
     assets/regime_ladder.mmd      — canonical mermaid for the regime ladder (mirrored in README.md)
+    assets/rocket_trajectory.png  — three-panel β / γ / mass-ratio for an electron rocket burn
+    assets/haug_vmax_curve.svg    — log-x curve of Haug v_max/c versus m / m_P
 
 All assets are reproducible; rerunning the script should leave git clean.
 """
@@ -17,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import math
 import sys
 from html import escape
 from pathlib import Path
@@ -29,10 +32,11 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from planckphoton import cli  # noqa: E402
-from planckphoton.constants import C, E_CHARGE, PLANCK_ENERGY_J  # noqa: E402
+from planckphoton.constants import C, E_CHARGE, PLANCK_ENERGY_J, PLANCK_MASS  # noqa: E402
 from planckphoton.engine import Engine  # noqa: E402
 from planckphoton.photon import Photon  # noqa: E402
 from planckphoton.regimes import _BOUNDARIES, Regime  # noqa: E402
+from planckphoton.rocket import PARTICLE_MASSES, PhotonRocket  # noqa: E402
 
 ASSETS = REPO_ROOT / "assets"
 
@@ -147,6 +151,7 @@ CLI_COMMANDS: list[list[str]] = [
     ["measure", "--energy", "1e18 eV"],
     ["sweep", "--from", "1 eV", "--to", "1 GeV", "--steps", "4"],
     ["compare", "--energy", "0.5 E_P", "--dispersion", "liv-quadratic"],
+    ["rocket", "--initial-mass", "1 kg", "--particle", "proton", "--target-velocity", "0.99 c"],
 ]
 
 
@@ -251,6 +256,161 @@ def build_static_pngs(sweep_path: Path, compare_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Photon-rocket trajectory PNG
+# ---------------------------------------------------------------------------
+
+
+def build_rocket_trajectory_png(path: Path) -> None:
+    """Three-panel figure: β, γ, mass ratio across an electron rocket's burn.
+
+    The simulator discretises in equal rapidity steps, so γ rises roughly
+    exponentially and the mass ratio falls exponentially with step number.
+    The Haug ceiling for an electron sits within float-epsilon of c, so the
+    final step's `capped_at_haug_limit` is reported in the title.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    rocket = PhotonRocket.from_strings(initial_mass="1 kg", particle="electron")
+    states = rocket.trajectory(target_v_m_s=0.9999 * C, n_steps=50)
+
+    steps = np.arange(1, len(states) + 1)
+    beta = np.array([s.beta for s in states])
+    gamma = np.array([s.lorentz_factor for s in states])
+    ratio = np.array([s.mass_ratio for s in states])
+
+    fig, axes = plt.subplots(3, 1, figsize=(8, 9), sharex=True)
+
+    axes[0].plot(steps, beta, marker="o", ms=3, lw=1.2, color="#58a6ff")
+    axes[0].axhline(1.0, color="grey", ls=":", lw=0.8, label="c")
+    axes[0].set_ylabel("β = v/c")
+    axes[0].set_ylim(0, 1.05)
+    axes[0].grid(True, ls=":", alpha=0.5)
+    axes[0].legend(loc="lower right", fontsize="small")
+
+    axes[1].plot(steps, gamma, marker="o", ms=3, lw=1.2, color="#f85149")
+    axes[1].set_yscale("log")
+    axes[1].set_ylabel("γ = 1/√(1−β²)")
+    axes[1].grid(True, which="both", ls=":", alpha=0.5)
+
+    axes[2].plot(steps, ratio, marker="o", ms=3, lw=1.2, color="#7ee787")
+    axes[2].set_yscale("log")
+    axes[2].set_ylabel("mass ratio m_f / m₀")
+    axes[2].set_xlabel("step (equal Δη)")
+    axes[2].grid(True, which="both", ls=":", alpha=0.5)
+
+    capped = " (clamped at Haug v_max)" if states[-1].capped_at_haug_limit else ""
+    fig.suptitle(
+        f"1 kg electron rocket → 0.9999 c in 50 equal-rapidity steps{capped}",
+        fontsize=12,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# Haug v_max curve (pure-SVG, no matplotlib dependency)
+# ---------------------------------------------------------------------------
+
+
+def build_haug_vmax_curve_svg(path: Path) -> None:
+    """log-x curve of v_max/c versus m/m_P with labelled named-particle dots."""
+    n = 200
+    log_lo, log_hi = -8.0, 0.0  # m/m_P range from 1e-8 to 1
+    log_ratios = np.linspace(log_lo, log_hi, n)
+    ratios = np.power(10.0, log_ratios)
+    vmax_over_c = np.sqrt(np.clip(1.0 - ratios * ratios, 0.0, 1.0))
+
+    W, H = 760, 380
+    pad_l, pad_r, pad_t, pad_b = 80, 30, 50, 50
+    plot_w = W - pad_l - pad_r
+    plot_h = H - pad_t - pad_b
+
+    x_min, x_max = log_lo, log_hi
+    y_min, y_max = 0.0, 1.05
+
+    def xpos(le: float) -> float:
+        return pad_l + (le - x_min) / (x_max - x_min) * plot_w
+
+    def ypos(v: float) -> float:
+        return pad_t + (1.0 - (v - y_min) / (y_max - y_min)) * plot_h
+
+    curve = " ".join(f"{xpos(le):.2f},{ypos(v):.3f}" for le, v in zip(log_ratios, vmax_over_c))
+
+    # Grid + axes
+    grid_lines = []
+    for le in (-8, -6, -4, -2, 0):
+        if x_min <= le <= x_max:
+            x = xpos(le)
+            grid_lines.append(
+                f'<line x1="{x:.1f}" y1="{pad_t}" x2="{x:.1f}" y2="{H - pad_b}" '
+                f'stroke="#30363d" stroke-width="0.5"/>'
+            )
+            grid_lines.append(
+                f'<text x="{x:.1f}" y="{H - pad_b + 16}" fill="#8b949e" font-size="11" '
+                f'text-anchor="middle">10^{le}</text>'
+            )
+    for v in (0.0, 0.25, 0.5, 0.75, 1.0):
+        if y_min <= v <= y_max:
+            y = ypos(v)
+            grid_lines.append(
+                f'<line x1="{pad_l}" y1="{y:.1f}" x2="{W - pad_r}" y2="{y:.1f}" '
+                f'stroke="#30363d" stroke-width="0.5"/>'
+            )
+            grid_lines.append(
+                f'<text x="{pad_l - 8}" y="{y + 4:.1f}" fill="#8b949e" font-size="11" '
+                f'text-anchor="end">{v:.2f}</text>'
+            )
+
+    # Labelled particle dots — those whose ratio falls inside our plot range
+    particle_dots = []
+    for name in ("electron", "muon", "proton", "tau", "higgs", "top", "planck"):
+        m = PARTICLE_MASSES[name]
+        ratio = m / PLANCK_MASS
+        if ratio < 10 ** log_lo:
+            continue
+        le = math.log10(ratio)
+        v = math.sqrt(max(0.0, 1.0 - ratio * ratio))
+        x = xpos(le)
+        y = ypos(v)
+        particle_dots.append(
+            f'<circle cx="{x:.1f}" cy="{y:.2f}" r="4" fill="#d2a8ff" stroke="#0d1117" '
+            f'stroke-width="1"/>'
+        )
+        # Place label above the dot, except for `planck` which is at the bottom-right
+        if name == "planck":
+            label_x, label_y, anchor = x - 6, y - 6, "end"
+        else:
+            label_x, label_y, anchor = x, y - 8, "middle"
+        particle_dots.append(
+            f'<text x="{label_x:.1f}" y="{label_y:.1f}" fill="#d2a8ff" font-size="10" '
+            f'text-anchor="{anchor}">{name}</text>'
+        )
+
+    svg = f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="ui-monospace, SFMono-Regular, monospace">
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <text x="{W / 2}" y="26" fill="#c9d1d9" font-size="15" text-anchor="middle">
+    Haug v_max / c   versus particle rest mass   m / m_P
+  </text>
+  <text x="{W / 2}" y="{H - 14}" fill="#8b949e" font-size="12" text-anchor="middle">
+    log₁₀(m / m_P)
+  </text>
+  <g transform="translate(20 {H / 2}) rotate(-90)">
+    <text fill="#8b949e" font-size="12" text-anchor="middle">v_max / c</text>
+  </g>
+  {''.join(grid_lines)}
+  <polyline points="{curve}" fill="none" stroke="#58a6ff" stroke-width="1.8"/>
+  {''.join(particle_dots)}
+</svg>
+"""
+    path.write_text(svg)
+
+
+# ---------------------------------------------------------------------------
 # Regime ladder mermaid (canonical source — mirrored verbatim in README.md)
 # ---------------------------------------------------------------------------
 
@@ -298,6 +458,8 @@ def main() -> int:
     build_cli_demo_svg(ASSETS / "cli_demo.svg")
     build_static_pngs(ASSETS / "sweep_standard.png", ASSETS / "compare_liv_linear.png")
     build_regime_ladder_mermaid(ASSETS / "regime_ladder.mmd")
+    build_rocket_trajectory_png(ASSETS / "rocket_trajectory.png")
+    build_haug_vmax_curve_svg(ASSETS / "haug_vmax_curve.svg")
     print("wrote:")
     for p in sorted(ASSETS.glob("*")):
         if p.name == "README.md":

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 600"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 824"
      font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
   <rect width="100%" height="100%" fill="#0d1117" rx="8"/>
   <g>
@@ -10,38 +10,52 @@
       planckphoton — interactive session
     </text>
   </g>
-  <text x="20" y="36" fill="#7ee787" opacity="0">$ planckphoton measure --energy &quot;1e18 eV&quot;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0000;0.0000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="52" fill="#c9d1d9" opacity="0">Photon measurement<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0240;0.0250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="68" fill="#c9d1d9" opacity="0">  energy_J              0.1602176634<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0490;0.0500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="84" fill="#c9d1d9" opacity="0">  energy_eV             1e+18<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0740;0.0750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="100" fill="#c9d1d9" opacity="0">  frequency_Hz          2.417989242e+32<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0990;0.1000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="116" fill="#c9d1d9" opacity="0">  wavelength_m          1.239841984e-24<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1240;0.1250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="132" fill="#c9d1d9" opacity="0">  momentum_kg_m_s       5.344285993e-10<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1490;0.1500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="148" fill="#c9d1d9" opacity="0">  group_velocity_m_s    299792458<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1740;0.1750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="164" fill="#c9d1d9" opacity="0">  relativistic_mass_kg  1.782661922e-18<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1990;0.2000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="180" fill="#c9d1d9" opacity="0">  planck_ratio          8.190745232e-11<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2240;0.2250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="196" fill="#c9d1d9" opacity="0">  regime                uhe<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2490;0.2500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="212" fill="#c9d1d9" opacity="0">  dispersion_model      standard<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2740;0.2750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="228" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2990;0.3000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="244" fill="#7ee787" opacity="0">$ planckphoton sweep --from &quot;1 eV&quot; --to &quot;1 GeV&quot; --steps 4<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3240;0.3250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="260" fill="#c9d1d9" opacity="0">     energy_eV   wavelength_m       momentum          v_g/c         regime<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3490;0.3500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="276" fill="#c9d1d9" opacity="0">    1.0000e+00     1.2398e-06     5.3443e-28       1.000000      microwave<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3740;0.3750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="292" fill="#c9d1d9" opacity="0">    1.0000e+03     1.2398e-09     5.3443e-25       1.000000           xray<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3990;0.4000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="308" fill="#c9d1d9" opacity="0">    1.0000e+06     1.2398e-12     5.3443e-22       1.000000          gamma<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4240;0.4250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="324" fill="#c9d1d9" opacity="0">    1.0000e+09     1.2398e-15     5.3443e-19       1.000000            vhe<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4490;0.4500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="340" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4740;0.4750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="356" fill="#7ee787" opacity="0">$ planckphoton compare --energy &quot;0.5 E_P&quot; --dispersion liv-quadratic<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4990;0.5000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="372" fill="#c9d1d9" opacity="0">{<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5240;0.5250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="388" fill="#c9d1d9" opacity="0">  &quot;energy_J&quot;: 978040818.3491864,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5490;0.5500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="404" fill="#c9d1d9" opacity="0">  &quot;energy_eV&quot;: 6.104450642919477e+27,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5740;0.5750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="420" fill="#c9d1d9" opacity="0">  &quot;regime&quot;: &quot;planck-scale&quot;,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5990;0.6000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="436" fill="#c9d1d9" opacity="0">  &quot;planck_ratio&quot;: 0.5,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6240;0.6250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="452" fill="#c9d1d9" opacity="0">  &quot;standard&quot;: {<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6490;0.6500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="468" fill="#c9d1d9" opacity="0">    &quot;momentum&quot;: 3.2623930063950657,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6740;0.6750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="484" fill="#c9d1d9" opacity="0">    &quot;wavelength&quot;: 2.0310459644228415e-34,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6990;0.7000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="500" fill="#c9d1d9" opacity="0">    &quot;group_velocity&quot;: 299792458.0<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7240;0.7250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="516" fill="#c9d1d9" opacity="0">  },<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7490;0.7500;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="532" fill="#c9d1d9" opacity="0">  &quot;liv-quadratic&quot;: {<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7740;0.7750;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="548" fill="#c9d1d9" opacity="0">... (10 more lines)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7990;0.8000;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
-  <text x="20" y="564" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.8240;0.8250;0.97;1" dur="10.00s" repeatCount="indefinite"/></text>
+  <text x="20" y="36" fill="#7ee787" opacity="0">$ planckphoton measure --energy &quot;1e18 eV&quot;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0000;0.0000;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="52" fill="#c9d1d9" opacity="0">Photon measurement<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0178;0.0185;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="68" fill="#c9d1d9" opacity="0">  energy_J              0.1602176634<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0363;0.0370;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="84" fill="#c9d1d9" opacity="0">  energy_eV             1e+18<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0548;0.0556;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="100" fill="#c9d1d9" opacity="0">  frequency_Hz          2.417989242e+32<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0733;0.0741;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="116" fill="#c9d1d9" opacity="0">  wavelength_m          1.239841984e-24<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.0919;0.0926;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="132" fill="#c9d1d9" opacity="0">  momentum_kg_m_s       5.344285993e-10<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1104;0.1111;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="148" fill="#c9d1d9" opacity="0">  group_velocity_m_s    299792458<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1289;0.1296;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="164" fill="#c9d1d9" opacity="0">  relativistic_mass_kg  1.782661922e-18<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1474;0.1481;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="180" fill="#c9d1d9" opacity="0">  planck_ratio          8.190745232e-11<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1659;0.1667;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="196" fill="#c9d1d9" opacity="0">  regime                uhe<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1844;0.1852;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="212" fill="#c9d1d9" opacity="0">  dispersion_model      standard<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2030;0.2037;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="228" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2215;0.2222;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="244" fill="#7ee787" opacity="0">$ planckphoton sweep --from &quot;1 eV&quot; --to &quot;1 GeV&quot; --steps 4<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2400;0.2407;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="260" fill="#c9d1d9" opacity="0">     energy_eV   wavelength_m       momentum          v_g/c         regime<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2585;0.2593;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="276" fill="#c9d1d9" opacity="0">    1.0000e+00     1.2398e-06     5.3443e-28       1.000000      microwave<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2770;0.2778;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="292" fill="#c9d1d9" opacity="0">    1.0000e+03     1.2398e-09     5.3443e-25       1.000000           xray<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2956;0.2963;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="308" fill="#c9d1d9" opacity="0">    1.0000e+06     1.2398e-12     5.3443e-22       1.000000          gamma<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3141;0.3148;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="324" fill="#c9d1d9" opacity="0">    1.0000e+09     1.2398e-15     5.3443e-19       1.000000            vhe<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3326;0.3333;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="340" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3511;0.3519;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="356" fill="#7ee787" opacity="0">$ planckphoton compare --energy &quot;0.5 E_P&quot; --dispersion liv-quadratic<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3696;0.3704;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="372" fill="#c9d1d9" opacity="0">{<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3881;0.3889;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="388" fill="#c9d1d9" opacity="0">  &quot;energy_J&quot;: 978040818.3491864,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4067;0.4074;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="404" fill="#c9d1d9" opacity="0">  &quot;energy_eV&quot;: 6.104450642919477e+27,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4252;0.4259;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="420" fill="#c9d1d9" opacity="0">  &quot;regime&quot;: &quot;planck-scale&quot;,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4437;0.4444;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="436" fill="#c9d1d9" opacity="0">  &quot;planck_ratio&quot;: 0.5,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4622;0.4630;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="452" fill="#c9d1d9" opacity="0">  &quot;standard&quot;: {<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4807;0.4815;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="468" fill="#c9d1d9" opacity="0">    &quot;momentum&quot;: 3.2623930063950657,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4993;0.5000;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="484" fill="#c9d1d9" opacity="0">    &quot;wavelength&quot;: 2.0310459644228415e-34,<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5178;0.5185;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="500" fill="#c9d1d9" opacity="0">    &quot;group_velocity&quot;: 299792458.0<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5363;0.5370;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="516" fill="#c9d1d9" opacity="0">  },<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5548;0.5556;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="532" fill="#c9d1d9" opacity="0">  &quot;liv-quadratic&quot;: {<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5733;0.5741;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="548" fill="#c9d1d9" opacity="0">... (10 more lines)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5919;0.5926;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="564" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6104;0.6111;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="580" fill="#7ee787" opacity="0">$ planckphoton rocket --initial-mass &quot;1 kg&quot; --particle proton --target-velocity &quot;0.99 c&quot;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6289;0.6296;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="596" fill="#c9d1d9" opacity="0">Rocket state<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6474;0.6481;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="612" fill="#c9d1d9" opacity="0">  initial_mass_kg       1<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6659;0.6667;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="628" fill="#c9d1d9" opacity="0">  current_mass_kg       0.0708881205<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6844;0.6852;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="644" fill="#c9d1d9" opacity="0">  velocity_m_s          296794533.4<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7030;0.7037;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="660" fill="#c9d1d9" opacity="0">  beta                  0.99<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7215;0.7222;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="676" fill="#c9d1d9" opacity="0">  lorentz_factor        7.08881205<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7400;0.7407;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="692" fill="#c9d1d9" opacity="0">  rapidity              2.646652412<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7585;0.7593;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="708" fill="#c9d1d9" opacity="0">  mass_ratio            0.0708881205<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7770;0.7778;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="724" fill="#c9d1d9" opacity="0">  fuel_burned_kg        0.9291118795<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7956;0.7963;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="740" fill="#c9d1d9" opacity="0">  energy_radiated_J     8.350441133e+16<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.8141;0.8148;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="756" fill="#c9d1d9" opacity="0">  haug_v_max_m_s        299792458<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.8326;0.8333;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="772" fill="#c9d1d9" opacity="0">  capped_at_haug_limit  False<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.8511;0.8519;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
+  <text x="20" y="788" fill="#c9d1d9" opacity="0"> <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.8696;0.8704;0.97;1" dur="13.50s" repeatCount="indefinite"/></text>
 </svg>

@@ -1,14 +1,16 @@
-"""Energy/length unit conversions and a forgiving string parser.
+"""Energy / length / mass / velocity unit conversions and forgiving string parsers.
 
-All conversion helpers operate on plain floats. The parser is the single entry
-point for human-written energy strings (used by the CLI and `Photon.from_string`).
+All conversion helpers operate on plain floats. The parsers are the single
+entry point for human-written quantity strings (used by the CLI, the rocket
+module, and `Photon.from_string`).
 """
 
 from __future__ import annotations
 
+import math
 import re
 
-from planckphoton.constants import C, E_CHARGE, H, PLANCK_ENERGY_J
+from planckphoton.constants import C, E_CHARGE, H, PLANCK_ENERGY_J, PLANCK_MASS
 
 _EV_PREFIXES: dict[str, float] = {
     "": 1.0,
@@ -105,3 +107,121 @@ def parse_energy(s: str) -> float:
         return H * value * _EV_PREFIXES[prefix]
 
     raise ValueError(f"unknown unit {unit!r} in {s!r}")
+
+
+# ---- mass --------------------------------------------------------------
+
+_MASS_UNITS: dict[str, float] = {
+    "kg": 1.0,
+    "g": 1e-3,
+    "mg": 1e-6,
+    "ug": 1e-9,
+    "µg": 1e-9,
+    "ng": 1e-12,
+}
+
+
+def parse_mass(s: str) -> float:
+    """Parse a human-written mass string and return kilograms.
+
+    Accepted forms:
+        "1 kg", "500 g", "1 mg", "1 ug", "1 ng"   — SI units
+        "1 m_P", "0.5 mP"                          — multiples of the Planck mass
+        "0.511 MeV/c2", "938 MeV/c^2", "1 GeV/c2"  — explicit mass-energy
+        bare energy strings ("0.511 MeV", "1 GeV") — interpreted as E/c²
+        named particles ("electron", "proton", ...) — via the rocket catalog
+
+    The named-particle lookup is resolved through `planckphoton.rocket.PARTICLE_MASSES`;
+    importing it lazily avoids a circular dependency.
+    """
+    if not isinstance(s, str):
+        raise TypeError(f"parse_mass expected a str, got {type(s).__name__}")
+    stripped = s.strip()
+    if not stripped:
+        raise ValueError("empty mass string")
+
+    # Named particle? (lazy import to avoid circular dependency)
+    if stripped.isalpha():
+        from planckphoton.rocket import PARTICLE_MASSES  # noqa: PLC0415
+
+        key = stripped.lower()
+        if key not in PARTICLE_MASSES:
+            raise ValueError(
+                f"unknown particle {stripped!r}; choose from {sorted(PARTICLE_MASSES)}"
+            )
+        return PARTICLE_MASSES[key]
+
+    match = _TOKEN_RE.match(stripped)
+    if not match:
+        raise ValueError(f"could not parse mass string: {s!r}")
+    value = float(match.group("value"))
+    unit = match.group("unit")
+
+    if unit in _MASS_UNITS:
+        return value * _MASS_UNITS[unit]
+    if unit in ("m_P", "mP", "MP", "m_planck"):
+        return value * PLANCK_MASS
+    if unit.endswith("/c2") or unit.endswith("/c^2"):
+        energy_unit = unit[: -len("/c2")] if unit.endswith("/c2") else unit[: -len("/c^2")]
+        return parse_energy(f"{value} {energy_unit}") / C**2
+    # Bare energy spec → mass equivalent via E/c²
+    try:
+        return parse_energy(s) / C**2
+    except ValueError as e:
+        raise ValueError(f"could not parse mass string: {s!r}") from e
+
+
+# ---- velocity ----------------------------------------------------------
+
+_VELOCITY_UNITS: dict[str, float] = {
+    "m/s": 1.0,
+    "km/s": 1e3,
+    "cm/s": 1e-2,
+    "mm/s": 1e-3,
+}
+
+
+def parse_velocity(s: str) -> float:
+    """Parse a human-written velocity string and return metres per second.
+
+    Accepted forms:
+        "1 m/s", "300 km/s", "1 cm/s", "1 mm/s"
+        "0.99 c", "0.5c"                          — fractions of c
+    """
+    if not isinstance(s, str):
+        raise TypeError(f"parse_velocity expected a str, got {type(s).__name__}")
+    match = _TOKEN_RE.match(s)
+    if not match:
+        raise ValueError(f"could not parse velocity string: {s!r}")
+    value = float(match.group("value"))
+    unit = match.group("unit")
+
+    if unit in _VELOCITY_UNITS:
+        return value * _VELOCITY_UNITS[unit]
+    if unit == "c":
+        return value * C
+    raise ValueError(f"unknown velocity unit {unit!r} in {s!r}")
+
+
+# ---- kinematic helpers -------------------------------------------------
+
+
+def lorentz_factor(v_m_s: float) -> float:
+    """γ = 1/√(1 − β²). Raises ValueError if |v| ≥ c."""
+    beta = v_m_s / C
+    if beta * beta >= 1.0:
+        raise ValueError(f"velocity must satisfy |v| < c, got v/c = {beta}")
+    return 1.0 / math.sqrt(1.0 - beta * beta)
+
+
+def rapidity(v_m_s: float) -> float:
+    """η = atanh(v/c). Raises ValueError if |v| ≥ c."""
+    beta = v_m_s / C
+    if beta * beta >= 1.0:
+        raise ValueError(f"velocity must satisfy |v| < c, got v/c = {beta}")
+    return math.atanh(beta)
+
+
+def velocity_from_rapidity(eta: float) -> float:
+    """Inverse of :func:`rapidity` — v = c·tanh(η)."""
+    return C * math.tanh(eta)
