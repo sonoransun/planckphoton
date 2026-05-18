@@ -35,6 +35,41 @@ photon with `E ~ E_P` has a Compton wavelength of order `l_P`; below that
 length the very notion of "a smooth spacetime in which to propagate" is
 expected to break down.
 
+## 1.5. Scientific basis — what the engine is for
+
+`planckphoton` exists to answer two adjacent questions with the same
+numerical machinery:
+
+1. **What is a single photon's complete physical characterization** at any
+   energy from radio to trans-Planckian — frequency, wavelength, momentum,
+   relativistic mass-equivalent, regime label — including under leading-
+   order quantum-gravity corrections? This is the [`Photon`](src/planckphoton/photon.py)
+   + [`Engine`](src/planckphoton/engine.py) + [`dispersion`](src/planckphoton/dispersion.py)
+   side of the package.
+2. **What macroscopic forces does a directed population of such photons
+   exert** — on the source (photon rocket), on an absorber (light sail), or
+   on a target lit by an off-board beam (beamed-energy propulsion)? This is
+   what [`PhotonRocket`](src/planckphoton/rocket.py) implements directly,
+   and what §B–§D below derive for the cases the simulator doesn't yet
+   model.
+
+The first question is a calculator job; the second is a physics-history job
+that the calculator inherits. The link between them is `p = E/c` — a single
+relation that scales from one quantum at a time up to thrust on a starshot
+sail. The same identity governs:
+
+- the momentum of any single photon ([`Photon.momentum_kg_m_s`](src/planckphoton/photon.py));
+- the thrust of a perfectly-collimated photon rocket
+  ([`PhotonRocket.thrust`](src/planckphoton/rocket.py), §B.1);
+- the radiation pressure on a sail intercepting a beam (§C);
+- the kinematics of relativistic beaming when the source itself is moving
+  near `c` (§D).
+
+The intent of the package is to make each of these directly callable and
+mutually consistent, so that "a 1 kg proton rocket at β=0.999" and "a 1 g
+laser sail under 100 GW of illumination" can be compared on the same
+footing, with the same constants and the same regime classifier.
+
 ## 2. The dispersion relation
 
 For a photon in special relativity:
@@ -287,21 +322,229 @@ digits even with `atanh`. Tests parametrize over `r ∈ [0.01, 0.999]` for
 that reason — not because the math is wrong below `r = 0.01`, but because
 double precision isn't sharp enough to demonstrate it round-trip.
 
+## B. Radiation pressure and force shaping
+
+The §5 rocket equation took `F = P/c` as a given when deriving thrust.
+That identity is older than the photon: it's Maxwell 1873, falling out of
+the EM stress-energy tensor and confirmed experimentally by Lebedev,
+Nichols & Hull in 1899–1903. This section derives it, then catalogues the
+geometric factors that degrade it for any real-world emitter.
+
+### B.1 From `p = E/c` to `F = P/c`
+
+The energy density of a plane EM wave is `u = ε₀ E²` (with `E` the field
+amplitude); the Poynting flux is `S = c · u`. The stress-energy tensor
+implies that this radiation carries momentum density `u/c`, so a beam of
+power `P` (carrying energy at rate `P`) carries momentum at rate `P/c`.
+A perfectly absorbing target therefore experiences
+
+```
+F_abs = P / c                       (full absorption, normal incidence)
+```
+
+For a perfect reflector, the photon's momentum flips sign on reflection,
+delivering twice the impulse to the mirror:
+
+```
+F_refl = 2 P / c                    (perfect reflection, normal incidence)
+```
+
+This is the macroscopic identity behind every line of the rocket section.
+Crucially: it is the *perfectly collimated, perfectly absorbed/reflected*
+limit. Real emitters and real sails fall short of it; the next two
+subsections quantify how much.
+
+### B.2 Beaming factor for non-collimated emission
+
+A point emitter radiating isotropically into 4π steradians delivers zero
+net thrust — every photon emitted in one direction is cancelled by another
+emitted opposite. Useful thrust comes only from the *imbalance* between
+forward and backward emission.
+
+For an emitter producing uniform intensity into a forward cone of half-
+angle `θ` (with zero intensity outside the cone), the net momentum carried
+away per unit power is
+
+```
+F_eff / (P / c)  =  (1 + cos θ) / 2
+```
+
+derived by integrating `cos α` over the cone. The familiar special cases:
+
+| half-angle θ | (1 + cos θ)/2 | regime |
+| --- | --- | --- |
+| 0° (perfectly collimated) | 1.000 | photon-rocket ideal |
+| 15° | 0.983 | parabolic reflector |
+| 45° | 0.854 | wide-beam optics |
+| 90° (forward hemisphere) | 0.500 | flat radiator (Lambertian, normalised) |
+| 180° (isotropic) | 0.000 | no net thrust |
+
+[`PhotonRocket.thrust(P)`](src/planckphoton/rocket.py) reports the `θ = 0`
+limit. Callers modelling a lossy thruster should multiply by
+`(1 + cos θ) / 2` in their own code — the simulator deliberately doesn't
+guess a beam geometry on the user's behalf.
+
+### B.3 Sail obliquity and reflection
+
+A flat sail of area `A` tilted at angle `α` to an incoming beam intercepts
+a smaller cross-section `A · cos α` (foreshortening). The force from each
+intercepted photon is normal to the sail (assuming specular reflection),
+and only its component along the beam direction does useful work — another
+`cos α` factor. The net thrust component along the beam is
+
+```
+F_sail = (2 P / c) · cos²α          (perfect-reflection sail, area A, tilt α)
+```
+
+The factor of 2 is from §B.1; the `cos²α` reflects the geometry. For a
+sail held normal to the beam (`α = 0`) this collapses to the canonical
+`F = 2P/c`. The full vector treatment — useful when designing a sail that
+must both accelerate and steer — lives in any standard light-sail
+reference; the scalar form above is enough for the rocket-vs-sail
+comparison in §C.
+
+## C. Light sails and beamed-energy propulsion
+
+§5 derived the **on-board** photon propulsion case: the vehicle carries
+its own fuel, converts it to directed radiation, and rides the recoil.
+§B gives the identities needed for the **off-board** case, where the
+photon source stays at home and the vehicle is a passive sail.
+
+### C.1 The dual of the rocket
+
+A sail is just `F = P/c` (or `2P/c` for reflection, §B.1) applied to an
+absorber instead of an emitter. The mass-ratio bookkeeping inverts:
+
+- Rocket: the vehicle's rest mass *decreases* with time as fuel is
+  converted to radiation. Rapidity adds linearly with `ln(m₀/m_f)`.
+- Sail: the sail's rest mass is *fixed*. What accumulates is delivered
+  photon momentum `∫ (F/c) dt`. In the non-relativistic limit, the sail's
+  velocity rises linearly with delivered energy.
+
+For a perfectly absorbing sail of rest mass `m` illuminated by a beam
+that has delivered total energy `E_beam` in the sail's instantaneous rest
+frame, the rapidity added is
+
+```
+η = ln(1 + 2 E_beam / (m c²))       (perfect absorber, simplest case)
+```
+
+The relativistic generalisation handling reflection, Doppler losses (§D),
+and accelerating sail dynamics is in Marx 1966.
+
+### C.2 Forward and Marx — laser-pushed sails
+
+Robert Forward's 1962 *Pluto — The Gateway to the Stars* proposed a
+kilometre-scale lightsail driven by an Earth-launched laser, designed to
+reach Pluto in a useful time. György Marx 1966 (*Nature* 211, 22) published
+the relativistic version: a sail of area `A`, mass `m`, illuminated by
+laser power `P` reaches the same `β = (1−r²)/(1+r²)` form §5 derives for
+the rocket, with the mass ratio replaced by a delivered-momentum ratio.
+
+Both papers assume perfect reflection (so `F = 2P/c`), normal incidence
+(so `cos²α = 1`), and a beam that tracks the sail. Relaxing any of those
+three assumptions multiplies the force by the factors in §B, which is
+exactly the modelling step a `LightSail` class would encapsulate.
+
+### C.3 Lubin and Breakthrough Starshot
+
+Philip Lubin's *A Roadmap to Interstellar Flight*
+([arXiv:1604.01356](https://arxiv.org/abs/1604.01356)) and the Breakthrough
+Starshot initiative (April 2016) push the limit: 100 GW phased-array laser,
+gram-scale sail, target `β ≈ 0.2` reached in minutes. Every number falls
+straight out of the §B.1–§B.2 formulas; the simulator's
+`PhotonRocket.thrust(P) = P/c` is the same identity Starshot multiplies
+through with its 100 GW.
+
+The dominant kinematic loss for any laser-sail design — limiting Starshot's
+reachable `β` to ~0.2 with realistic mirror reflectivities — is the
+Doppler redshift the moving sail sees, derived in §D below.
+
+## D. Relativistic beaming (the headlight effect)
+
+A moving photon source emits *forward*-peaked radiation in the lab frame,
+even when emission is isotropic in its rest frame. This is the headlight
+effect, and it changes the thrust-vs-fuel bookkeeping for any rocket
+already moving relativistically — and the photon-momentum delivery for any
+sail intercepting a beam from a stationary laser.
+
+### D.1 The angular distribution transform
+
+If a photon is emitted at polar angle `θ_rest` from the velocity direction
+in the source's rest frame, the lab-frame angle obeys the *aberration*
+formula:
+
+```
+cos θ_lab = (cos θ_rest + β) / (1 + β cos θ_rest)
+```
+
+For isotropic rest-frame emission `dN/dΩ_rest = N / (4π)`, the lab-frame
+angular distribution is
+
+```
+dN/dΩ_lab  =  1 / [γ²(1 − β cos θ_lab)²] · N / (4π)
+           =  D² / (4π) · N            with    D = 1 / [γ(1 − β cos θ_lab)]
+```
+
+where `D` is the relativistic Doppler factor. As `β → 1`, `D → ∞` in the
+forward direction and `D → 0` backward; the emission collapses into a
+forward cone of characteristic half-angle `~1/γ`. The figure
+[`assets/relativistic_beaming.svg`](assets/relativistic_beaming.svg) shows
+the lobes for `β ∈ {0, 0.5, 0.9, 0.99}`.
+
+The *intensity* boost in the forward direction goes as `D⁴` (one factor of
+`D²` from §D.1's angular focusing, another from the per-photon energy
+boost and the rate of arrival).
+
+### D.2 Implications for the simulator
+
+- **On-board rocket already moving at β.** In the lab frame, the thrust
+  per kg of fuel rises by a factor of `D` (just the momentum boost — not
+  the `D⁴` intensity boost). The fuel consumption rate is suppressed by
+  `γ`. The net effect is that the rapidity addition stays linear in
+  fuel-fraction, which is exactly why
+  [`PhotonRocket`](src/planckphoton/rocket.py)'s rapidity-based bookkeeping
+  works in *any* inertial frame: the boost cancels out of `Δη` per Δm.
+- **Off-board sail intercepting a beam.** The moving sail sees a Doppler-
+  redshifted beam (factor `1/D`), so the absorbed momentum drops as the
+  sail accelerates. This is the dominant kinematic loss for Starshot-style
+  designs (§C.3) and is what limits reachable `β` to ~0.2 even with a
+  perfect reflector — the photons themselves are getting tired in the
+  sail's frame.
+
+The simulator does *not* model the off-board sail case today. The physics
+above is what a future `LightSail.illuminate(power_W, duration_s)` method
+would have to integrate.
+
 ## 8. References
 
 The years here line up with [HISTORY.md](HISTORY.md). The arXiv / journal
 references below are what to cite when extending the engine.
 
+- **Maxwell 1873** — *A Treatise on Electricity and Magnetism* §792 (Vol. II).
+  Derives `P_rad = u/c` from the EM stress-energy tensor.
+- **Bartoli 1876** — *Il calorico raggiante e il secondo principio di
+  termodinamica.* Independent thermodynamic derivation.
+- **Lebedev 1901** — *Untersuchungen über die Druckkräfte des Lichtes.*
+  Ann. Phys. 6, 433.
+- **Nichols & Hull 1903** — *The Pressure due to Radiation.* Phys. Rev. 17, 26.
 - **Tsiolkovsky 1903** — *Investigation of outer space by jet devices.*
 - **Einstein 1905a** — *On a heuristic point of view concerning the
   production and transformation of light.* Ann. Phys. 17, 132.
 - **Einstein 1905b / 1907** — *Does the inertia of a body depend upon its
   energy-content?* Ann. Phys. 18, 639. Followed by his 1907 review
   introducing `E = mc²`.
+- **Einstein 1917** — *Zur Quantentheorie der Strahlung.* Phys. Z. 18, 121.
+  Introduces stimulated emission.
 - **Compton 1923** — *A Quantum Theory of the Scattering of X-Rays by Light
   Elements.* Phys. Rev. 21, 483.
 - **Sänger 1953** — *Zur Theorie der Photonenraketen.* (Theory of photon
   rockets.)
+- **Maiman 1960** — *Stimulated Optical Radiation in Ruby.* Nature 187, 493.
+- **Forward 1962** — *Pluto — The Gateway to the Stars.* Missiles and
+  Rockets 10, 26.
+- **Marx 1966** — *Interstellar Vehicle Propelled by Terrestrial Laser
+  Beam.* Nature 211, 22.
 - **Greisen 1966** / **Zatsepin & Kuzmin 1966** — independently predict the
   GZK cutoff. Phys. Rev. Lett. 16, 748; JETP Lett. 4, 78.
 - **Amelino-Camelia, Ellis, Mavromatos, Nanopoulos, Sarkar 1998** — *Tests
@@ -310,6 +553,10 @@ references below are what to cite when extending the engine.
 - **Abdo et al. (Fermi GBM/LAT Collaborations) 2009** — *A limit on the
   variation of the speed of light arising from quantum gravity effects.*
   Nature 462, 331.
+- **Lubin 2015** — *A Roadmap to Interstellar Flight.*
+  [arXiv:1604.01356](https://arxiv.org/abs/1604.01356).
+- **Breakthrough Starshot 2016** — initiative announcement,
+  <https://breakthroughinitiatives.org/initiative/3>.
 - **Haug 2018** — *The Ultimate Limits of the Relativistic Rocket
   Equation. The Planck Photon Rocket.*
   [arXiv:1807.10280](https://arxiv.org/abs/1807.10280).

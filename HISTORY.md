@@ -6,19 +6,50 @@ constant, function, and dispersion model is doing there.
 
 ```mermaid
 timeline
-    title From light quanta to the Planck photon rocket
+    title From radiation pressure to the Planck photon rocket
+    1873 : Maxwell predicts radiation pressure (P_rad = u/c)
+    1899 : Lebedev / Nichols & Hull measure it (1901, 1903)
     1900 : Planck quantization — E = hν
     1903 : Tsiolkovsky rocket equation — Δv = v_e · ln(m₀/m_f)
     1905 : Einstein photoelectric effect — light as particle
     1907 : Einstein E = mc² — rest energy of mass
+    1917 : Einstein stimulated emission — basis of coherent beams
     1923 : Compton scattering — p = E/c for the photon
     1947 : QED radiative corrections (Lamb, Bethe)
     1953 : Sänger — photon-propulsion proposal (F = P/c)
+    1960 : Maiman — first working laser
+    1962 : Forward proposes laser-pushed interstellar sail
+    1966 : Marx — terrestrial laser → space vehicle (Nature)
     1966 : Greisen / Zatsepin–Kuzmin — GZK cutoff ≈ 5×10¹⁹ eV
     1998 : Amelino-Camelia — leading-order LIV dispersion near E_P
     2009 : Fermi GBM / GRB 090510 — linear-LIV constraint at sub-Planck level
+    2016 : Breakthrough Starshot / Lubin roadmap — beamed-energy propulsion
     2018 : Haug — Planck photon rocket, v_max = c·√(1 − (m/m_P)²)
 ```
+
+## 1873 — Maxwell predicts radiation pressure
+
+In *A Treatise on Electricity and Magnetism* §792, James Clerk Maxwell shows
+that the electromagnetic stress-energy tensor implies a pressure
+`P_rad = u/c` exerted by light on any surface it strikes — energy density
+per `c`. Adolfo Bartoli derives the same result thermodynamically three
+years later, ruling out a perpetual-motion paradox in the process. This is
+the macroscopic identity behind
+[`PhotonRocket.thrust`](src/planckphoton/rocket.py): a beam carrying power
+`P` carries momentum at rate `P/c`, whether you bookkeep it as photons or
+as fields. See [BACKGROUND.md §B](BACKGROUND.md) for the derivation and the
+factor-of-2 difference between absorption and reflection.
+
+## 1899–1903 — Lebedev, Nichols & Hull measure it
+
+Pyotr Lebedev (Moscow, 1899–1901) and Ernest Nichols & Gordon Hull
+(Dartmouth, 1901–1903) independently confirm Maxwell's prediction with
+torsion-pendulum experiments suspending small mirrors in evacuated chambers.
+Numerical agreement with `P_rad = u/c` turns radiation pressure from a
+theoretical curiosity into the engineering basis every later propulsion
+scheme assumes. The factor-of-2 difference between perfectly absorbed and
+perfectly reflected radiation — central to light-sail design — is
+established by these same experiments.
 
 ## 1900 — Planck quantization
 
@@ -58,6 +89,17 @@ mass. That identity is what licenses two pieces of the engine:
    [`RocketState`](src/planckphoton/rocket.py): every kg of fuel converted to
    directed radiation carries away exactly its rest energy.
 
+## 1917 — Einstein and stimulated emission
+
+In *Zur Quantentheorie der Strahlung* Einstein introduces *stimulated
+emission* alongside absorption and spontaneous emission, deriving the A and
+B coefficients that bear his name. Stimulated emission is what makes
+*coherent* photon beams physically possible. Every subsequent paper in the
+propulsion literature — Sänger 1953, Forward 1962, Marx 1966, Lubin 2015 —
+implicitly assumes a coherent stimulated-emission source for the directed
+photon flux. Without this paper, the simulator's "perfect photon thruster"
+abstraction has no physical implementation.
+
 ## 1923 — Compton scattering
 
 Compton measures the photon's momentum: `p = E/c`. That's
@@ -90,6 +132,24 @@ the topic:
 Sänger's analysis is special-relativistic and assumes 100% mass-to-radiation
 conversion. The simulator inherits both assumptions; see `BACKGROUND.md` for
 how to relax them.
+
+## 1960 → 1962 → 1966 — From Maiman's laser to laser-pushed sails
+
+Theodore Maiman fires the first working laser (ruby, 1960), turning
+Einstein's stimulated-emission process into a routine source of coherent
+directed photons. Two years later Robert Forward publishes "Pluto — The
+Gateway to the Stars" (*Missiles and Rockets* 10, 26), proposing a kilometre-
+scale lightsail driven by an Earth-launched laser. György Marx then publishes
+the relativistic version in *Nature* (211, 22, 1966): *Interstellar Vehicle
+Propelled by Terrestrial Laser Beam.*
+
+This is the **dual of Sänger's rocket**: same `F = P/c` Maxwell identity,
+but the photon source stays at home and the vehicle becomes a passive
+absorber/reflector. The same rapidity-additive mass-ratio mathematics
+applies, with "mass ratio" replaced by "delivered photon momentum / sail
+rest mass". The simulator currently models only the on-board (rocket) case
+in [`PhotonRocket`](src/planckphoton/rocket.py); see
+[BACKGROUND.md §C](BACKGROUND.md) for the off-board (sail) derivation.
 
 ## 1966 — The GZK cutoff
 
@@ -129,6 +189,22 @@ interesting model to compare against today.
 `planckphoton compare --energy "0.5 E_P" --dispersion liv-quadratic` is the
 one-line way to see how big the deviation from the standard prediction would
 need to be at that scale.
+
+## 2015–2016 — Lubin's roadmap and Breakthrough Starshot
+
+Philip Lubin's *A Roadmap to Interstellar Flight*
+([arXiv:1604.01356](https://arxiv.org/abs/1604.01356)) argues that beamed
+energy is the only physically allowed path to a fraction-of-c probe. In
+April 2016 the Breakthrough Starshot initiative formalises the target:
+gram-scale lightsail, 100 GW Earth-based phased-array laser, target β ≈ 0.2
+reached in minutes of acceleration. Every number falls straight out of the
+Maxwell-pressure identity combined with the relativistic rocket equation
+under the substitutions in [BACKGROUND.md §C](BACKGROUND.md).
+
+The simulator's `PhotonRocket.thrust(P) = P/c` is the same identity Starshot
+multiplies through with its 100 GW. A symmetric `LightSail` class would
+reproduce Starshot's β trajectory exactly; it's out of scope today, but the
+physics is fully derived in [BACKGROUND.md](BACKGROUND.md).
 
 ## 2018 — Haug and the Planck photon rocket
 
@@ -173,6 +249,12 @@ The package is a small calculator, not a theory. It exists so that:
 4. A photon-propulsion burn — with the Tsiolkovsky-via-rapidity equation
    running underneath and the Haug ceiling on top — is one call
    ([`PhotonRocket.burn_to_velocity`](src/planckphoton/rocket.py)).
+
+`PhotonRocket` is the on-board variant of the photon-propulsion lineage
+(Sänger → Haug). A symmetric `LightSail` class — the off-board variant
+(Maxwell → Forward → Marx → Lubin → Starshot) — is out of scope today, but
+the physics in [BACKGROUND.md §B–§C](BACKGROUND.md) derives the radiation-
+pressure side in full, so adding one would be a small refactor.
 
 Every figure embedded in this file and in `README.md` is regenerated from
 the live code by `python scripts/build_assets.py`. The history above is

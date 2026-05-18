@@ -11,6 +11,7 @@ Produces:
     assets/regime_ladder.mmd      — canonical mermaid for the regime ladder (mirrored in README.md)
     assets/rocket_trajectory.png  — three-panel β / γ / mass-ratio for an electron rocket burn
     assets/haug_vmax_curve.svg    — log-x curve of Haug v_max/c versus m / m_P
+    assets/relativistic_beaming.svg — polar plot of the headlight effect for several β
 
 All assets are reproducible; rerunning the script should leave git clean.
 """
@@ -411,6 +412,84 @@ def build_haug_vmax_curve_svg(path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Relativistic beaming / headlight-effect polar plot (pure-SVG)
+# ---------------------------------------------------------------------------
+
+
+def build_relativistic_beaming_svg(path: Path) -> None:
+    """Polar plot of dN/dΩ_lab(θ) for β ∈ {0, 0.5, 0.9, 0.99}.
+
+    Each curve is normalised to its own peak so all four are visually
+    comparable. The β = 0 curve is a unit circle (isotropic); as β rises
+    the lobes squeeze into a forward cone of characteristic half-angle 1/γ.
+    """
+    n_pts = 361
+    thetas = np.linspace(0.0, 2.0 * np.pi, n_pts)
+    betas = [0.0, 0.5, 0.9, 0.99]
+    colors = ["#7ee787", "#58a6ff", "#f85149", "#d2a8ff"]
+
+    W, H = 760, 380
+    cx, cy = W / 2.0, H / 2.0 + 10.0
+    max_r = 130.0
+
+    curves: list[str] = []
+    for beta, color in zip(betas, colors):
+        gamma = 1.0 / math.sqrt(max(1e-30, 1.0 - beta * beta))
+        intensity = 1.0 / (gamma * gamma * (1.0 - beta * np.cos(thetas)) ** 2)
+        intensity_norm = intensity / intensity.max()
+        xs = cx + max_r * intensity_norm * np.cos(thetas)
+        # SVG y axis grows downward; flip so θ = π/2 is "up" on screen
+        ys = cy - max_r * intensity_norm * np.sin(thetas)
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+        curves.append(
+            f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="1.6"/>'
+        )
+
+    legend_items: list[str] = []
+    for i, (beta, color) in enumerate(zip(betas, colors)):
+        y_off = 50 + i * 18
+        legend_items.append(
+            f'<circle cx="{W - 110}" cy="{y_off - 4}" r="4" fill="{color}"/>'
+        )
+        legend_items.append(
+            f'<text x="{W - 100}" y="{y_off}" fill="#c9d1d9" font-size="11">β = {beta}</text>'
+        )
+
+    origin_marker = (
+        f'<circle cx="{cx}" cy="{cy}" r="3" fill="#8b949e"/>'
+        f'<line x1="{cx - max_r - 30}" y1="{cy}" x2="{cx + max_r + 30}" y2="{cy}" '
+        f'stroke="#30363d" stroke-width="0.5" stroke-dasharray="3,3"/>'
+        f'<line x1="{cx}" y1="{cy - max_r - 20}" x2="{cx}" y2="{cy + max_r + 20}" '
+        f'stroke="#30363d" stroke-width="0.5" stroke-dasharray="3,3"/>'
+    )
+
+    arrow = (
+        f'<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" '
+        f'orient="auto"><path d="M0,0 L6,4 L0,8" fill="#8b949e"/></marker></defs>'
+        f'<line x1="{cx}" y1="{cy}" x2="{cx + max_r + 40}" y2="{cy}" '
+        f'stroke="#8b949e" stroke-width="1" marker-end="url(#arr)"/>'
+        f'<text x="{cx + max_r + 48}" y="{cy + 4}" fill="#8b949e" font-size="11">v (forward)</text>'
+    )
+
+    svg = f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="ui-monospace, SFMono-Regular, monospace">
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <text x="{W / 2}" y="22" fill="#c9d1d9" font-size="14" text-anchor="middle">
+    Relativistic headlight effect — lab-frame angular distribution of rest-frame isotropic emission
+  </text>
+  <text x="{W / 2}" y="{H - 12}" fill="#8b949e" font-size="11" text-anchor="middle">
+    each curve normalised to its own peak; forward direction along v
+  </text>
+  {origin_marker}
+  {arrow}
+  {''.join(curves)}
+  {''.join(legend_items)}
+</svg>
+"""
+    path.write_text(svg)
+
+
+# ---------------------------------------------------------------------------
 # Regime ladder mermaid (canonical source — mirrored verbatim in README.md)
 # ---------------------------------------------------------------------------
 
@@ -460,6 +539,7 @@ def main() -> int:
     build_regime_ladder_mermaid(ASSETS / "regime_ladder.mmd")
     build_rocket_trajectory_png(ASSETS / "rocket_trajectory.png")
     build_haug_vmax_curve_svg(ASSETS / "haug_vmax_curve.svg")
+    build_relativistic_beaming_svg(ASSETS / "relativistic_beaming.svg")
     print("wrote:")
     for p in sorted(ASSETS.glob("*")):
         if p.name == "README.md":

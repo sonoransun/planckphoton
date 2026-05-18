@@ -15,6 +15,14 @@ includes a photon-rocket simulator that combines the standard relativistic
 rocket equation with Haug's Planck-scale velocity ceiling
 ([arXiv:1807.10280](https://arxiv.org/abs/1807.10280)).
 
+**Why this exists.** The same kinematic identity that fixes a single photon's
+momentum — `p = E/c` — controls the thrust of a photon rocket, the radiation
+pressure on a laser-pushed sail, and the beaming of light from a relativistic
+source. `planckphoton` is one numerical framework spanning all four, with
+leading-order quantum-gravity corrections available where they apply. See
+[BACKGROUND.md §1.5](BACKGROUND.md) for the scientific basis and §B–§D for
+the force-shaping physics behind `PhotonRocket.thrust`.
+
 ```mermaid
 flowchart LR
     P[planckphoton] --> A["Photon characterization<br/>Engine + dispersion"]
@@ -141,6 +149,15 @@ Rocket*](https://arxiv.org/abs/1807.10280). Two pieces of physics are combined:
 Sänger's thrust `F = P/c` and specific impulse `I_sp = c/g₀ ≈ 3.057 × 10⁷ s`
 are available as `PhotonRocket.thrust(P)` and `PhotonRocket.specific_impulse()`.
 
+> **Note.** `thrust(P)` returns the θ = 0, perfect-absorption limit. For a
+> non-collimated emitter, multiply by `(1 + cos θ)/2` (the beaming factor);
+> for a perfect-reflection sail, multiply by 2. Once the source itself is
+> moving relativistically, the lab-frame angular distribution is forward-
+> peaked (the *headlight effect*); see the figure below.
+> [BACKGROUND.md §B–§D](BACKGROUND.md) derives all three corrections.
+
+![Relativistic headlight effect: rest-frame isotropic emission becomes forward-peaked in the lab frame as β rises](assets/relativistic_beaming.svg)
+
 The Haug ceiling produces three signature behaviours:
 
 | particle | v_max | fuel for v_max with payload = m |
@@ -266,10 +283,17 @@ pytest -q
 ## See also
 
 - [HISTORY.md](HISTORY.md) — the physics history behind each constant,
-  function, and dispersion model in the package, from Planck 1900 to Haug 2018.
+  function, and dispersion model in the package: Maxwell 1873 →
+  Lebedev/Nichols & Hull 1899–1903 → Planck 1900 → Tsiolkovsky 1903 →
+  Einstein 1905/1907/1917 → Compton 1923 → Sänger 1953 → Maiman 1960 →
+  Forward 1962 / Marx 1966 → GZK 1966 → Amelino-Camelia 1998 → Fermi 2009 →
+  Lubin/Starshot 2015–2016 → Haug 2018.
 - [BACKGROUND.md](BACKGROUND.md) — derivations of the dispersion expansions,
-  the photon-rocket equation (via rapidity), and Haug's v_max bound, plus
-  the float-precision notes that explain the engine's behaviour for sub-
+  the photon-rocket equation (via rapidity), Haug's v_max bound, the
+  Maxwell radiation-pressure identity and its degraded forms (beaming factor,
+  sail obliquity, reflection), light sails and beamed-energy propulsion as
+  the dual of the rocket, and the relativistic headlight effect — plus the
+  float-precision notes that explain the engine's behaviour for sub-
   Planckian particles.
 - [`assets/README.md`](assets/README.md) — every figure on this page is
   regenerated from the live code by `python scripts/build_assets.py`.
